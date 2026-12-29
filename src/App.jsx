@@ -5,6 +5,7 @@ import Art from './Art'
 import { sections, projects, skills, jobs, certs } from './data'
 
 const out = { target:'_blank', rel:'noopener noreferrer' }
+const resumeUrl = `${import.meta.env.BASE_URL}resume.pdf`
 const Title = ({ children }) => <motion.h2 initial={{clipPath:'inset(0 100% 0 0)'}} whileInView={{clipPath:'inset(0 0% 0 0)'}} viewport={{once:true}} transition={{duration:.8}}>{children}</motion.h2>
 const capabilityDescriptions = {
   Python:'Used in my House Price Prediction project.',
@@ -122,12 +123,41 @@ function Certs() {
       {c[4]&&<img src={c[4]} alt={`${c[0]} certificate`}/>}<h3>{c[0]}</h3><p>{c[1]}<br/>{c[2]}{c[3]&&<><br/>{c[3]}</>}</p></div>}</dialog></>
 }
 
+function ResumeDialog({ open, onClose, dialogRef }) {
+  useEffect(() => {
+    if (open && !dialogRef.current.open) dialogRef.current.showModal()
+  }, [open, dialogRef])
+
+  return <dialog className="resumeDialog" ref={dialogRef} aria-labelledby="resume-title"
+    onClose={onClose} onClick={e=>e.target===dialogRef.current&&dialogRef.current.close()}>
+    <div className="resumeDialogHead"><h2 id="resume-title">Resume</h2>
+      <button className="close" onClick={()=>dialogRef.current.close()} aria-label="Close resume"><X/></button></div>
+    <iframe src={resumeUrl} title="Resume PDF preview"/>
+    <div className="resumeDialogActions">
+      <a className="btn" href={resumeUrl} download="Vijayakumar_A_Resume.pdf">Download</a>
+      <a className="btn btnSecondary" href={resumeUrl} {...out}>Open in new tab <ArrowUpRight size={18}/></a>
+    </div>
+  </dialog>
+}
+
 export default function App() {
+  const [resumeOpen, setResumeOpen] = useState(false)
+  const resumeDialog = useRef(null)
+  const viewResume = () => {
+    if (window.matchMedia('(max-width: 860px)').matches) {
+      window.open(resumeUrl, '_blank', 'noopener,noreferrer')
+      return
+    }
+    setResumeOpen(true)
+  }
+
   return <MotionConfig reducedMotion="user"><Cursor/><Nav/>
     <motion.div className="curtain" initial={{scaleY:1}} animate={{scaleY:0}} transition={{duration:.7,ease:[.8,0,.2,1]}}/>
     <main>
-      <section id="intro"><h1 aria-label="Vijayakumar A">{['Vijaya','kumar A'].map((w,i)=><span key={w} aria-hidden><motion.span initial={{y:'110%'}} animate={{y:0}} transition={{delay:.35+i*.12,duration:.8,ease:[.2,.8,.2,1]}}>{w}</motion.span></span>)}</h1>
-        <div className="introRow"><div><p className="role">AI &amp; Data Science | Developer | AI Innovator</p><p>Building intelligent solutions through data, technology, and experimentation.</p><a className="btn" href="#work">Explore the work</a></div><Network/></div></section>
+      <section id="intro"><h1 aria-label="Vijayakumar A">{['Vijaya','kumar    A'].map((w,i)=><span key={w} aria-hidden><motion.span initial={{y:'110%'}} animate={{y:0}} transition={{delay:.35+i*.12,duration:.8,ease:[.2,.8,.2,1]}}>{w}</motion.span></span>)}</h1>
+        <div className="introRow"><div><p className="role">AI &amp; Data Science | Developer | AI Innovator</p><p>Building intelligent solutions through data, technology, and experimentation.</p>
+          <div className="introActions"><a className="btn" href="#work">Explore the work</a><button className="btn btnSecondary" onClick={viewResume}>View Resume</button></div>
+        </div><Network/></div></section>
       <section id="work"><Title>Selected work</Title><Work/></section>
       <section id="skills"><Title>Capabilities</Title><Skills/></section>
       <section id="experience"><Title>Experience</Title><p>Remote internships, June 2025 to December 2026.</p>
@@ -136,10 +166,11 @@ export default function App() {
       <section id="profile"><Title>Profile</Title><div className="story">
         <img className="photo" src="photo.jpg" alt="Portrait of Vijayakumar A" width="1448" height="1086" loading="lazy"/><div><p className="lead">I’m Vijayakumar, a final-year student who likes finding out how data can become something people use.</p>
         <div><p>I’m studying B.Tech in Artificial Intelligence and Data Science at Achariya College of Engineering Technology. My projects span database design, dashboards and Gemini-powered applications.</p><p>My interests are data analytics, artificial intelligence, machine learning, generative AI and software development.</p></div>
+        <button className="btn btnSecondary" onClick={viewResume}>View Resume</button>
         </div><p className="cgpa"><strong>8.5</strong>CGPA out of 10</p></div><h3>Certifications</h3><Certs/></section>
       <section id="contact"><Title>Have an idea worth building? Let’s connect.</Title><div className="contacts">
         <a href="mailto:vijayakumar29a@gmail.com"><Mail/>Email me</a>
         <a href="https://www.linkedin.com/in/vijayakumar-a-4b0221291" {...out}><Linkedin/>LinkedIn</a>
         <a href="https://github.com/imvijay-025" {...out}><Github/>GitHub</a></div></section>
-    </main></MotionConfig>
+    </main><ResumeDialog open={resumeOpen} onClose={()=>setResumeOpen(false)} dialogRef={resumeDialog}/></MotionConfig>
 }
